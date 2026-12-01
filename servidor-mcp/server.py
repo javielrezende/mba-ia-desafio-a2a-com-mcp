@@ -28,6 +28,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.mcpserver.resolve import Elicit, Resolve
 from mcp.server.request_state import RequestStateSecurity
+from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field, create_model
 
 import env
@@ -198,5 +199,13 @@ def politica_de_uso() -> str:
 # Entry point                                                                  #
 # --------------------------------------------------------------------------- #
 if __name__ == "__main__":
-    app = mcp.streamable_http_app(streamable_http_path=env.MCP_PATH, json_response=True, stateless_http=True)
+    app = mcp.streamable_http_app(
+        streamable_http_path=env.MCP_PATH,
+        json_response=True,
+        stateless_http=True,
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=env.MCP_ALLOWED_HOSTS,
+        ),
+    )
     uvicorn.run(RequestLogMiddleware(app), host=env.MCP_HOST, port=env.MCP_PORT)

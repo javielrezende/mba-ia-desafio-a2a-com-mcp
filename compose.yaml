@@ -11,6 +11,9 @@ services:
     environment:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "7301"
+      # Host headers accepted by the DNS rebinding protection: loopback (host
+      # curl / validator) plus the service name the agent uses inside compose.
+      MCP_ALLOWED_HOSTS: "127.0.0.1:*,localhost:*,[::1]:*,servidor-mcp:*"
       DATA_DIR: /dados
       # Read from the shell or from the root .env (gitignored). Never hardcoded.
       REQUEST_STATE_SECRET: ${REQUEST_STATE_SECRET:?set REQUEST_STATE_SECRET (see .env.example)}

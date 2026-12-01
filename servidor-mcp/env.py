@@ -14,6 +14,14 @@ MCP_HOST = os.environ.get("MCP_HOST", "127.0.0.1")
 MCP_PORT = int(os.environ.get("MCP_PORT", "7301"))
 MCP_PATH = "/mcp"
 
+# DNS rebinding protection stays on: only these Host headers are accepted.
+# Loopback by default; compose adds the service name the agent dials.
+MCP_ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get("MCP_ALLOWED_HOSTS", "127.0.0.1:*,localhost:*,[::1]:*").split(",")
+    if h.strip()
+]
+
 # --------------------------------------------------------------------------- #
 # Domain data (dados/ from the starter, mounted read-only)                     #
 # --------------------------------------------------------------------------- #
