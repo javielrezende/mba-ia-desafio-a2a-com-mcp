@@ -1,0 +1,13 @@
+[project]
+name = "agente"
+version = "1.0.0"
+description = "Room booking agent: MCP host inside, A2A v1.0 server outside. No LLM."
+requires-python = ">=3.12"
+dependencies = [
+    "a2a-sdk[http-server]==1.4.0",
+    "mcp==2.3.0",
+    "uvicorn==0.55.0",
+]
+
+[tool.uv]
+package = false

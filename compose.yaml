@@ -1,0 +1,47 @@
+# Support file (the challenge statement puts containers out of scope: not graded, not forbidden).
+# Each process runs in its own container; the agent reaches the MCP server over HTTP.
+#
+#   terminal 1: docker compose up --build servidor-mcp
+#   terminal 2: docker compose up --build agente
+#   validator : docker compose run --rm validador   (or: python3 validador/validar.py)
+
+services:
+  servidor-mcp:
+    build: ./servidor-mcp
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "7301"
+      DATA_DIR: /dados
+      # Read from the shell or from the root .env (gitignored). Never hardcoded.
+      REQUEST_STATE_SECRET: ${REQUEST_STATE_SECRET:?set REQUEST_STATE_SECRET (see .env.example)}
+      REQUEST_STATE_TTL_SECONDS: ${REQUEST_STATE_TTL_SECONDS:-600}
+    volumes:
+      - ./dados:/dados:ro
+    ports:
+      - "7301:7301"
+
+  agente:
+    build: ./agente
+    environment:
+      AGENT_HOST: 0.0.0.0
+      AGENT_PORT: "7300"
+      AGENT_PUBLIC_URL: ${AGENT_PUBLIC_URL:-http://localhost:7300}
+      MCP_URL: http://servidor-mcp:7301/mcp
+    ports:
+      - "7300:7300"
+    depends_on:
+      - servidor-mcp
+
+  # Conformance client from the starter (stdlib only). Mounted read-only, never modified.
+  validador:
+    image: python:3.12-slim
+    profiles: ["validador"]
+    volumes:
+      - ./validador:/validador:ro
+    command:
+      - python3
+      - /validador/validar.py
+      - --agente
+      - http://agente:7300
+      - --mcp
+      - http://servidor-mcp:7301
